@@ -1,7 +1,7 @@
 " requirements: webapi-vim, open-browser.vim
 
 let s:links = {'0':'hoge'}
-"let g:feedvim_urls = [ 'http://togetter.com/rss/hot', 'http://blog.livedoor.jp/dqnplus/index.rdf', 'http://blog.livedoor.jp/ts1209/index.rdf']
+let g:feedvim_urls = [ 'https://www.inkandswitch.com/index.xml']
 
 function! FeedvimOpenLink()
   let s:url = s:links[ line('.') ]
@@ -30,6 +30,23 @@ function! s:get_title(url)
   endwhile
 
   return title
+endfunction
+
+function! s:get_date(url)
+  let dom = webapi#xml#parseURL(a:url)
+  let i=0
+  let date='no date'
+
+  while i < 10
+    if dom['name'] == 'date'
+      let date = dom['child'][0]
+      break
+    endif
+    let dom = dom['child'][1]
+    let i += 1
+  endwhile
+
+  return date
 endfunction
 
 function! s:write(s) abort
@@ -62,7 +79,7 @@ function! FeedvimOpenBuffer()
     " item
     for item in webapi#feed#parseURL(url)
       "call s:write("* ".item.title.' - '.item.link)
-      call s:write("* ".item.title)
+      call s:write("* ".item.date.' - '.item.title)
       let s:links[ ''.line('$').'' ] = item.link
     endfor
   endfor
